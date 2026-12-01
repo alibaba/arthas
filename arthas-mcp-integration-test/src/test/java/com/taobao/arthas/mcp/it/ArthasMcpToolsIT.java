@@ -19,7 +19,11 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.URI;
 import java.net.URL;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -65,6 +69,7 @@ class ArthasMcpToolsIT {
             StreamableMcpHttpClient client = new StreamableMcpHttpClient("127.0.0.1", httpPort, "/mcp");
             String sessionId = retry(Duration.ofSeconds(30), client::initialize);
             client.sendInitializedNotification(sessionId);
+            client.assertSseAdvertisesCloseWithoutConnectionHeader(sessionId);
 
             McpSchema.ListToolsResult toolsResult = client.listTools(sessionId);
             assertThat(toolsResult.getTools()).isNotNull();
@@ -391,6 +396,25 @@ class ArthasMcpToolsIT {
             } finally {
                 conn.disconnect();
             }
+        }
+
+        void assertSseAdvertisesCloseWithoutConnectionHeader(String sessionId) throws Exception {
+            McpSchema.JSONRPCRequest ping = new McpSchema.JSONRPCRequest(
+                    McpSchema.JSONRPC_VERSION, McpSchema.METHOD_PING, 4, Collections.emptyMap());
+            // HTTP/1.1 请求省略 Connection 头时，客户端默认可以复用连接。
+            HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + mcpEndpoint))
+                    .version(HttpClient.Version.HTTP_1_1)
+                    .timeout(Duration.ofSeconds(30))
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "text/event-stream, application/json")
+                    .header(HttpHeaders.MCP_SESSION_ID, sessionId)
+                    .header(HttpHeaders.PROTOCOL_VERSION, McpSchema.LATEST_PROTOCOL_VERSION)
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(OBJECT_MAPPER.writeValueAsBytes(ping)))
+                    .build();
+            HttpResponse<Void> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding());
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.headers().firstValue("Content-Type").orElse("")).startsWith("text/event-stream");
+            assertThat(response.headers().firstValue("Connection").orElse(null)).isEqualToIgnoringCase("close");
         }
 
         McpSchema.ListToolsResult listTools(String sessionId) throws Exception {
