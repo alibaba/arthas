@@ -17,4 +17,28 @@ public class JFRCommandTest {
         Assert.assertEquals(TimeUnit.SECONDS.toNanos(3600), command.parseTimespan("1h"));
         Assert.assertEquals(TimeUnit.SECONDS.toNanos(86400), command.parseTimespan("1d"));
     }
+
+    @Test
+    public void testParseSizeReportsAMalformedUnit() {
+        JFRCommand command = new JFRCommand();
+
+        try {
+            command.parseSize("20mb");
+            Assert.fail("20mb is not a size the command accepts");
+        } catch (Exception e) {
+            Assert.assertTrue(e.getMessage(), e.getMessage().contains("is not a valid size"));
+        }
+    }
+
+    @Test
+    public void testParseTimespanReportsAMalformedUnit() {
+        JFRCommand command = new JFRCommand();
+
+        try {
+            command.parseTimespan("20ms");
+            Assert.fail("20ms is not a timespan the command accepts");
+        } catch (Exception e) {
+            Assert.assertTrue(e.getMessage(), e.getMessage().contains("is not a valid timespan"));
+        }
+    }
 }
