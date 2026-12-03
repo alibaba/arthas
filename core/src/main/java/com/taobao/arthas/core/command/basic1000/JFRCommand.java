@@ -341,39 +341,37 @@ public class JFRCommand extends AnnotatedCommand {
 
     public long parseSize(String s) throws Exception {
         s = s.toLowerCase();
-        if (s.endsWith("b")) {
-            return Long.parseLong(s.substring(0, s.length() - 1).trim());
-        } else if (s.endsWith("k")) {
-            return 1024 * Long.parseLong(s.substring(0, s.length() - 1).trim());
-        } else if (s.endsWith("m")) {
-            return 1024 * 1024 * Long.parseLong(s.substring(0, s.length() - 1).trim());
-        } else if (s.endsWith("g")) {
-            return 1024 * 1024 * 1024 * Long.parseLong(s.substring(0, s.length() - 1).trim());
-        } else {
-            try {
-                return Long.parseLong(s);
-            } catch (Exception e) {
-                throw new NumberFormatException("'" + s + "' is not a valid size. Should be numeric value followed by a unit, i.e. 20M. Valid units k, M, G");
+        try {
+            if (s.endsWith("b")) {
+                return Long.parseLong(s.substring(0, s.length() - 1).trim());
+            } else if (s.endsWith("k")) {
+                return 1024 * Long.parseLong(s.substring(0, s.length() - 1).trim());
+            } else if (s.endsWith("m")) {
+                return 1024 * 1024 * Long.parseLong(s.substring(0, s.length() - 1).trim());
+            } else if (s.endsWith("g")) {
+                return 1024 * 1024 * 1024 * Long.parseLong(s.substring(0, s.length() - 1).trim());
             }
+            return Long.parseLong(s);
+        } catch (NumberFormatException e) {
+            throw new NumberFormatException("'" + s + "' is not a valid size. Should be numeric value followed by a unit, i.e. 20M. Valid units k, M, G");
         }
     }
 
     public long parseTimespan(String s) throws Exception {
         s = s.toLowerCase();
-        if (s.endsWith("s")) {
-            return TimeUnit.NANOSECONDS.convert(Long.parseLong(s.substring(0, s.length() - 1).trim()), TimeUnit.SECONDS);
-        } else if (s.endsWith("m")) {
-            return 60 * TimeUnit.NANOSECONDS.convert(Long.parseLong(s.substring(0, s.length() - 1).trim()), TimeUnit.SECONDS);
-        } else if (s.endsWith("h")) {
-            return 60 * 60 * TimeUnit.NANOSECONDS.convert(Long.parseLong(s.substring(0, s.length() - 1).trim()), TimeUnit.SECONDS);
-        } else if (s.endsWith("d")) {
-            return 24 * 60 * 60 * TimeUnit.NANOSECONDS.convert(Long.parseLong(s.substring(0, s.length() - 1).trim()), TimeUnit.SECONDS);
-        } else {
-            try {
-                return TimeUnit.SECONDS.toNanos(Long.parseLong(s));
-            } catch (NumberFormatException var2) {
-                throw new NumberFormatException("'" + s + "' is not a valid timespan. Should be a numeric value optionally followed by a unit, i.e. 20 or 20s. Valid units s, m, h and d.");
+        try {
+            if (s.endsWith("s")) {
+                return TimeUnit.NANOSECONDS.convert(Long.parseLong(s.substring(0, s.length() - 1).trim()), TimeUnit.SECONDS);
+            } else if (s.endsWith("m")) {
+                return 60 * TimeUnit.NANOSECONDS.convert(Long.parseLong(s.substring(0, s.length() - 1).trim()), TimeUnit.SECONDS);
+            } else if (s.endsWith("h")) {
+                return 60 * 60 * TimeUnit.NANOSECONDS.convert(Long.parseLong(s.substring(0, s.length() - 1).trim()), TimeUnit.SECONDS);
+            } else if (s.endsWith("d")) {
+                return 24 * 60 * 60 * TimeUnit.NANOSECONDS.convert(Long.parseLong(s.substring(0, s.length() - 1).trim()), TimeUnit.SECONDS);
             }
+            return TimeUnit.SECONDS.toNanos(Long.parseLong(s));
+        } catch (NumberFormatException e) {
+            throw new NumberFormatException("'" + s + "' is not a valid timespan. Should be a numeric value optionally followed by a unit, i.e. 20 or 20s. Valid units s, m, h and d.");
         }
     }
 
