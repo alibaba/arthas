@@ -116,6 +116,14 @@ public class TraceView extends ResultView<TraceModel> {
         }
     }
 
+    /**
+     * A parent whose total cost is zero has no share to take a percentage of, so it reports 0.00% rather than NaN.
+     */
+    private static double percentageOf(long cost, MethodNode parentNode) {
+        long parentTotalCost = parentNode.getTotalCost();
+        return parentTotalCost == 0 ? 0.0 : cost * 100.0 / parentTotalCost;
+    }
+
     private String renderCost(MethodNode node) {
         StringBuilder sb = new StringBuilder();
         if (node.getTimes() <= 1) {
@@ -123,7 +131,7 @@ public class TraceView extends ResultView<TraceModel> {
                 sb.append('[').append(nanoToMillis(node.getCost())).append(TIME_UNIT).append("] ");
             }else {
                 MethodNode parentNode = (MethodNode) node.parent();
-                String percentage = String.format(Locale.ROOT, "%.2f", node.getCost()*100.0/parentNode.getTotalCost());
+                String percentage = String.format(Locale.ROOT, "%.2f", percentageOf(node.getCost(), parentNode));
                 sb.append('[').append(percentage).append(PERCENTAGE).append(" ").append(nanoToMillis(node.getCost())).append(TIME_UNIT).append(" ").append("] ");
 
             }
@@ -135,7 +143,7 @@ public class TraceView extends ResultView<TraceModel> {
                         .append(node.getTimes()).append("] ");
             }else {
                 MethodNode parentNode = (MethodNode) node.parent();
-                String percentage = String.format(Locale.ROOT, "%.2f",node.getTotalCost()*100.0/parentNode.getTotalCost());
+                String percentage = String.format(Locale.ROOT, "%.2f",percentageOf(node.getTotalCost(), parentNode));
                 sb.append('[').append(percentage).append(PERCENTAGE).append(" min=").append(nanoToMillis(node.getMinCost())).append(TIME_UNIT).append(",max=")
                         .append(nanoToMillis(node.getMaxCost())).append(TIME_UNIT).append(",total=")
                         .append(nanoToMillis(node.getTotalCost())).append(TIME_UNIT).append(",count=")
