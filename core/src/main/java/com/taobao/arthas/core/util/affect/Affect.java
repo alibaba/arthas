@@ -1,6 +1,8 @@
 package com.taobao.arthas.core.util.affect;
 
-import static java.lang.System.currentTimeMillis;
+import java.util.concurrent.TimeUnit;
+
+import static java.lang.System.nanoTime;
 
 /**
  * 影响反馈
@@ -9,7 +11,7 @@ import static java.lang.System.currentTimeMillis;
  */
 public class Affect {
 
-    private final long start = currentTimeMillis();
+    private final long start = nanoTime();
 
     /**
      * 影响耗时(ms)
@@ -17,7 +19,7 @@ public class Affect {
      * @return 获取耗时(ms)
      */
     public long cost() {
-        return currentTimeMillis() - start;
+        return TimeUnit.NANOSECONDS.toMillis(nanoTime() - start);
     }
 
     @Override
