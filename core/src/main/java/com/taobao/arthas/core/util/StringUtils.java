@@ -80,12 +80,17 @@ public abstract class StringUtils {
      */
     public static String classname(Class<?> clazz) {
         if (clazz.isArray()) {
-            StringBuilder sb = new StringBuilder(clazz.getName());
-            sb.delete(0, 2);
-            if (sb.length() > 0 && sb.charAt(sb.length() - 1) == ';') {
-                sb.deleteCharAt(sb.length() - 1);
+            // unwrap every dimension: int[] -> "int[]", String[][] -> "java.lang.String[][]"
+            int dimensions = 0;
+            Class<?> componentType = clazz;
+            while (componentType.isArray()) {
+                dimensions++;
+                componentType = componentType.getComponentType();
             }
-            sb.append("[]");
+            StringBuilder sb = new StringBuilder(componentType.getName());
+            for (int i = 0; i < dimensions; i++) {
+                sb.append("[]");
+            }
             return sb.toString();
         } else {
             return clazz.getName();

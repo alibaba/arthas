@@ -429,4 +429,22 @@ public class StringUtilsTest {
         String input = "com/example/Class";
         Assert.assertEquals("com.example.Class", StringUtils.normalizeClassName(input));
     }
+
+    @Test
+    public void testClassnameOfArrays() {
+        Assert.assertEquals("java.lang.String", StringUtils.classname(String.class));
+        Assert.assertEquals("int", StringUtils.classname(int.class));
+        Assert.assertEquals("java.lang.String[]", StringUtils.classname(String[].class));
+        Assert.assertEquals("int[]", StringUtils.classname(int[].class));
+        Assert.assertEquals("byte[]", StringUtils.classname(byte[].class));
+        Assert.assertEquals("java.lang.String[][]", StringUtils.classname(String[][].class));
+        Assert.assertEquals("long[][][]", StringUtils.classname(long[][][].class));
+        Assert.assertEquals("java.util.Map$Entry[]", StringUtils.classname(java.util.Map.Entry[].class));
+    }
+
+    @Test
+    public void testConcatArrayTypes() {
+        Assert.assertEquals("int[],java.lang.String[][]",
+                StringUtils.concat(",", int[].class, String[][].class));
+    }
 }
