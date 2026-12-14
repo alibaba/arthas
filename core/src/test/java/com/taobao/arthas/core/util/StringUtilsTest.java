@@ -1,5 +1,7 @@
 package com.taobao.arthas.core.util;
 
+import java.util.Locale;
+
 import org.junit.Assert;
 import org.junit.rules.ExpectedException;
 import org.junit.Rule;
@@ -428,5 +430,17 @@ public class StringUtilsTest {
     public void testNormalizeWithSlash() {
         String input = "com/example/Class";
         Assert.assertEquals("com.example.Class", StringUtils.normalizeClassName(input));
+    }
+
+    @Test
+    public void testHumanReadableByteCountKeepsADotInACommaLocale() {
+        Locale original = Locale.getDefault();
+        Locale.setDefault(Locale.GERMANY);
+        try {
+            Assert.assertEquals("1.0 KiB", StringUtils.humanReadableByteCount(1024L));
+            Assert.assertEquals("1.0 MiB", StringUtils.humanReadableByteCount(1024L * 1024L));
+        } finally {
+            Locale.setDefault(original);
+        }
     }
 }

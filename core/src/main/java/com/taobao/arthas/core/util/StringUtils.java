@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
 import java.util.StringTokenizer;
@@ -901,12 +902,12 @@ public abstract class StringUtils {
      */
     public static String humanReadableByteCount(long bytes) {
         return bytes < 1024L ? bytes + " B"
-                : bytes < 0xfffccccccccccccL >> 40 ? String.format("%.1f KiB", bytes / 0x1p10)
-                : bytes < 0xfffccccccccccccL >> 30 ? String.format("%.1f MiB", bytes / 0x1p20)
-                : bytes < 0xfffccccccccccccL >> 20 ? String.format("%.1f GiB", bytes / 0x1p30)
-                : bytes < 0xfffccccccccccccL >> 10 ? String.format("%.1f TiB", bytes / 0x1p40)
-                : bytes < 0xfffccccccccccccL ? String.format("%.1f PiB", (bytes >> 10) / 0x1p40)
-                : String.format("%.1f EiB", (bytes >> 20) / 0x1p40);
+                : bytes < 0xfffccccccccccccL >> 40 ? String.format(Locale.ROOT, "%.1f KiB", bytes / 0x1p10)
+                : bytes < 0xfffccccccccccccL >> 30 ? String.format(Locale.ROOT, "%.1f MiB", bytes / 0x1p20)
+                : bytes < 0xfffccccccccccccL >> 20 ? String.format(Locale.ROOT, "%.1f GiB", bytes / 0x1p30)
+                : bytes < 0xfffccccccccccccL >> 10 ? String.format(Locale.ROOT, "%.1f TiB", bytes / 0x1p40)
+                : bytes < 0xfffccccccccccccL ? String.format(Locale.ROOT, "%.1f PiB", (bytes >> 10) / 0x1p40)
+                : String.format(Locale.ROOT, "%.1f EiB", (bytes >> 20) / 0x1p40);
     }
 
     public static List<String> toLines(String text) {
