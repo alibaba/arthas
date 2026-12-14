@@ -153,6 +153,11 @@ public class Base64Command extends AnnotatedCommand {
             return false;
         }
 
+        if (sizeLimit <= 0) {
+            process.end(-1, "sizeLimit must be greater than 0");
+            return false;
+        }
+
         if (sizeLimit > MAX_SIZE_LIMIT) {
             process.end(-1, "sizeLimit cannot be large than: " + MAX_SIZE_LIMIT);
             return false;
