@@ -365,14 +365,14 @@ public class CommandExecutorImpl implements CommandExecutor {
     }
 
     private boolean waitForJob(Job job, int timeout) {
-        long startTime = System.currentTimeMillis();
+        long startTime = System.nanoTime();
         while (true) {
             switch (job.status()) {
                 case STOPPED:
                 case TERMINATED:
                     return true;
             }
-            if (System.currentTimeMillis() - startTime > timeout) {
+            if (System.nanoTime() - startTime > timeout * 1000000L) {
                 return false;
             }
             try {
