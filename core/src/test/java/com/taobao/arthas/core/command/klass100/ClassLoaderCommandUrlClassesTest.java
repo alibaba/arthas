@@ -1,5 +1,7 @@
 package com.taobao.arthas.core.command.klass100;
 
+import java.util.Locale;
+
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -28,6 +30,28 @@ public class ClassLoaderCommandUrlClassesTest {
         Assert.assertTrue(ClassLoaderCommand.containsIgnoreCase("Spring-Core-5.3.0.jar", "spring-core"));
         Assert.assertTrue(ClassLoaderCommand.containsIgnoreCase("org.springframework.web", "SpringFramework"));
         Assert.assertFalse(ClassLoaderCommand.containsIgnoreCase("demo.MathGame", "org.springframework"));
+    }
+
+    @Test
+    public void testContainsIgnoreCaseForJarUnderTurkishLocale() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(new Locale("tr", "TR"));
+            Assert.assertTrue(ClassLoaderCommand.containsIgnoreCase("file:/app/lib/IOUtils.jar", "ioutils"));
+        } finally {
+            Locale.setDefault(previous);
+        }
+    }
+
+    @Test
+    public void testContainsIgnoreCaseForClassUnderTurkishLocale() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(new Locale("tr", "TR"));
+            Assert.assertTrue(ClassLoaderCommand.containsIgnoreCase("com.example.InvoiceService", "invoiceservice"));
+        } finally {
+            Locale.setDefault(previous);
+        }
     }
 }
 
