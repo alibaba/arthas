@@ -35,6 +35,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -599,7 +600,7 @@ public class ClassLoaderCommand extends AnnotatedCommand {
         if (text == null || keyword == null) {
             return false;
         }
-        return text.toLowerCase().contains(keyword.toLowerCase());
+        return text.toLowerCase(Locale.ROOT).contains(keyword.toLowerCase(Locale.ROOT));
     }
 
     private static String codeSourceLocation(Class<?> clazz) {
