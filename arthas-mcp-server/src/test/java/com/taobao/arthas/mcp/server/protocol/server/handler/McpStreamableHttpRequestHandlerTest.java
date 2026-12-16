@@ -41,18 +41,25 @@ class McpStreamableHttpRequestHandlerTest {
         // Cherry Studio reconnects with last-event-id after the streamable response closes.
         request.headers().set(HttpHeaders.LAST_EVENT_ID, "event-1");
 
-        channel.writeInbound(request);
+        try {
+            channel.writeInbound(request);
+            assertThat(request.refCnt()).isZero();
 
-        FullHttpResponse response = readOutbound(channel, FullHttpResponse.class);
-        assertThat(response.status()).isEqualTo(HttpResponseStatus.NOT_FOUND);
-        assertThat(response.content().toString(CharsetUtil.UTF_8))
-                .contains("please re-initialize");
-        ReferenceCountUtil.release(response);
-
-        // Must not leave a hanging SSE stream open for the client to time out on.
-        assertThat((Object) channel.readOutbound()).isNull();
-        assertThat(channel.isActive()).isFalse();
-        channel.finishAndReleaseAll();
+            FullHttpResponse response = readOutbound(channel, FullHttpResponse.class);
+            try {
+                assertThat(response.status()).isEqualTo(HttpResponseStatus.NOT_FOUND);
+                assertThat(response.content().toString(CharsetUtil.UTF_8))
+                        .contains("please re-initialize");
+            } finally {
+                ReferenceCountUtil.release(response);
+            }
+            // Must not leave a hanging SSE stream open for the client to time out on.
+            assertThat((Object) channel.readOutbound()).isNull();
+            channel.runPendingTasks();
+            assertThat(channel.isActive()).isFalse();
+        } finally {
+            channel.finishAndReleaseAll();
+        }
     }
 
     @Test
@@ -66,13 +73,21 @@ class McpStreamableHttpRequestHandlerTest {
         request.headers().set(HttpHeaders.MCP_SESSION_ID, "any-session");
         request.headers().set("Last-Event-ID", "event-1");
 
-        channel.writeInbound(request);
+        try {
+            channel.writeInbound(request);
+            assertThat(request.refCnt()).isZero();
 
-        FullHttpResponse response = readOutbound(channel, FullHttpResponse.class);
-        assertThat(response.status()).isEqualTo(HttpResponseStatus.NOT_FOUND);
-        ReferenceCountUtil.release(response);
-        assertThat(channel.isActive()).isFalse();
-        channel.finishAndReleaseAll();
+            FullHttpResponse response = readOutbound(channel, FullHttpResponse.class);
+            try {
+                assertThat(response.status()).isEqualTo(HttpResponseStatus.NOT_FOUND);
+            } finally {
+                ReferenceCountUtil.release(response);
+            }
+            channel.runPendingTasks();
+            assertThat(channel.isActive()).isFalse();
+        } finally {
+            channel.finishAndReleaseAll();
+        }
     }
 
     private static McpStreamableHttpRequestHandler newHandler() {
@@ -83,7 +98,7 @@ class McpStreamableHttpRequestHandlerTest {
     }
 
     private static EmbeddedChannel newChannel(McpStreamableHttpRequestHandler handler) {
-        return new EmbeddedChannel(new SimpleChannelInboundHandler<FullHttpRequest>(false) {
+        return new EmbeddedChannel(new SimpleChannelInboundHandler<FullHttpRequest>() {
             @Override
             protected void channelRead0(ChannelHandlerContext ctx, FullHttpRequest request) throws Exception {
                 handler.handle(ctx, request);
