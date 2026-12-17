@@ -6,6 +6,8 @@ Similar to the traditional `grep` command.
 
 ## Usage
 
+The pattern can be the command name itself. To search for `grep`, use `grep grep` or `grep 'grep'`.
+
 ```
  USAGE:
    grep [-A <value>] [-B <value>] [-C <value>] [-h] [-i] [-v] [-n] [-c] [-m <value>] [-e] [--trim-end] pattern
