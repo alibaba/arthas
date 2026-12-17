@@ -39,3 +39,5 @@
      --trim-end                                                                 Remove whitespaces at the end of the line
  <pattern>                                                                      Pattern
 ```
+
+`-i` 不与 `-e` 同时使用时，字面量匹配不受目标 JVM 默认地区设置影响。例如在土耳其地区设置下，`grep -i admin` 仍会匹配 `ADMIN` 和 `admin`。`-c` 计数和 `-v` 反向选择使用相同的匹配规则。
