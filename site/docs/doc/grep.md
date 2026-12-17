@@ -6,6 +6,8 @@
 
 ## 使用参考
 
+搜索词可以与命令名相同。例如，要搜索 `grep`，可以使用 `grep grep` 或 `grep 'grep'`。
+
 ```
  USAGE:
    grep [-A <value>] [-B <value>] [-C <value>] [-h] [-i] [-v] [-n] [-c] [-m <value>] [-e] [--trim-end] pattern
