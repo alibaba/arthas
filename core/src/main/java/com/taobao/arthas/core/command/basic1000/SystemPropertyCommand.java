@@ -44,7 +44,7 @@ public class SystemPropertyCommand extends AnnotatedCommand {
             if (StringUtils.isBlank(propertyName) && StringUtils.isBlank(propertyValue)) {
                 // show all system properties
                 process.appendResult(new SystemPropertyModel(System.getProperties()));
-            } else if (StringUtils.isBlank(propertyValue)) {
+            } else if (propertyValue == null) {
                 // view the specified system property
                 String value = System.getProperty(propertyName);
                 if (value == null) {
