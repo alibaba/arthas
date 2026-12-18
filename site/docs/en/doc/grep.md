@@ -39,3 +39,15 @@ Similar to the traditional `grep` command.
      --trim-end                                                                 Remove whitespaces at the end of the line
  <pattern>                                                                      Pattern
 ```
+
+## Matching text containing a pipe
+
+For a pattern containing `|` and other characters, use single quotes, double quotes, or a backslash escape to keep a leading or trailing `|` in the pattern argument:
+
+```bash
+sysprop | grep 'tail|'
+sysprop | grep \|head
+sysprop | grep '|label|' | wc
+```
+
+The pipes within these patterns stay in the pattern argument.
