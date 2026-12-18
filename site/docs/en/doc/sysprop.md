@@ -115,6 +115,14 @@ java.version=1.8.0_51
 
 ### Modify Single Property
 
+Omitting the value reads the property. To set an empty value, pass `''`; to preserve
+spaces, quote them. Both forms can update an existing property or create a new one:
+
+```bash
+$ sysprop arthas.example.property ''
+$ sysprop arthas.example.property '   '
+```
+
 ```
 $ sysprop user.country
 user.country=US
