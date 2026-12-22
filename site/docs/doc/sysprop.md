@@ -115,6 +115,14 @@ java.version=1.8.0_51
 
 ### 修改单个属性
 
+省略属性值时会读取属性。设置空字符串请传入 `''`；保留空格请使用引号。
+这两种写法既可以修改已有属性，也可以创建新属性：
+
+```bash
+$ sysprop arthas.example.property ''
+$ sysprop arthas.example.property '   '
+```
+
 ```
 $ sysprop user.country
 user.country=US
