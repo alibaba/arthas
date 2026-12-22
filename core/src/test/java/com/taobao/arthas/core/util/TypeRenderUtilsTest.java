@@ -66,7 +66,7 @@ public class TypeRenderUtilsTest {
         classesOfParameters[1] = int.class;
         classesOfParameters[2] = int.class;
 
-        assertThat(TypeRenderUtils.drawParameters(String.class.getConstructor(classesOfParameters)), is(equalTo("[]\nint\nint")));
+        assertThat(TypeRenderUtils.drawParameters(String.class.getConstructor(classesOfParameters)), is(equalTo("char[]\nint\nint")));
         assertThat(TypeRenderUtils.drawParameters(String.class.getConstructor()), is(equalTo("")));
     }
 

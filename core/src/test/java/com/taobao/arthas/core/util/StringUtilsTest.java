@@ -429,4 +429,14 @@ public class StringUtilsTest {
         String input = "com/example/Class";
         Assert.assertEquals("com.example.Class", StringUtils.normalizeClassName(input));
     }
+
+    @Test
+    public void testClassnameArrays() {
+        org.junit.Assert.assertEquals("int[]", StringUtils.classname(int[].class));
+        org.junit.Assert.assertEquals("byte[]", StringUtils.classname(byte[].class));
+        org.junit.Assert.assertEquals("java.lang.String[]", StringUtils.classname(String[].class));
+        org.junit.Assert.assertEquals("java.lang.String[][]", StringUtils.classname(String[][].class));
+        org.junit.Assert.assertEquals("int[][]", StringUtils.classname(int[][].class));
+        org.junit.Assert.assertEquals("java.lang.String", StringUtils.classname(String.class));
+    }
 }
