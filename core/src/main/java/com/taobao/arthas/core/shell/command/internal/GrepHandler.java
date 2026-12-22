@@ -1,6 +1,7 @@
 package com.taobao.arthas.core.shell.command.internal;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 import com.taobao.arthas.core.command.basic1000.GrepCommand;
@@ -99,7 +100,7 @@ public class GrepHandler extends StdoutHandler {
         } else {
             this.pattern = null;
         }
-        this.keyword = ignoreCase ? keyword.toLowerCase() : keyword;
+        this.keyword = ignoreCase ? keyword.toLowerCase(Locale.ROOT) : keyword;
     }
 
     @Override
@@ -174,7 +175,7 @@ public class GrepHandler extends StdoutHandler {
     protected boolean isSelectedLine(String line) {
         final boolean match;
         if (pattern == null) {
-            match = (ignoreCase ? line.toLowerCase() : line).contains(keyword);
+            match = (ignoreCase ? line.toLowerCase(Locale.ROOT) : line).contains(keyword);
         } else {
             match = pattern.matcher(line).find();
         }

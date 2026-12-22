@@ -39,3 +39,5 @@ Similar to the traditional `grep` command.
      --trim-end                                                                 Remove whitespaces at the end of the line
  <pattern>                                                                      Pattern
 ```
+
+When `-i` is used without `-e`, literal matching is independent of the target JVM's default locale. For example, `grep -i admin` matches both `ADMIN` and `admin`, including under a Turkish locale. The same matching rule is used for `-c` counts and `-v` selection.
