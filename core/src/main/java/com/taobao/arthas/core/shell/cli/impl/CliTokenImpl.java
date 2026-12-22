@@ -94,21 +94,20 @@ public class CliTokenImpl implements CliToken {
         List<CliToken> newTokens = new ArrayList<CliToken>(tokens.size()+4);
         for (CliToken token : tokens) {
             String tokenValue = token.value();
-            if (tokenValue.length()>1 && tokenValue.endsWith("|")) {
+            String rawValue = token.raw();
+            if (tokenValue.length()>1 && tokenValue.endsWith("|") && endsWithUnquotedPipe(rawValue)) {
                 //split last char '|'
                 tokenValue = tokenValue.substring(0, tokenValue.length()-1);
-                String rawValue = token.raw();
                 rawValue = rawValue.substring(0, rawValue.length()-1);
                 newTokens.add(new CliTokenImpl(token.isText(), rawValue, tokenValue));
                 //add '|' char
                 newTokens.add(new CliTokenImpl(true, "|", "|"));
 
-            } else if (tokenValue.length()>1 && tokenValue.startsWith("|")) {
+            } else if (tokenValue.length()>1 && tokenValue.startsWith("|") && rawValue.startsWith("|")) {
                 //add '|' char
                 newTokens.add(new CliTokenImpl(true, "|", "|"));
                 //remove first char '|'
                 tokenValue = tokenValue.substring(1);
-                String rawValue = token.raw();
                 rawValue = rawValue.substring(1);
                 newTokens.add(new CliTokenImpl(token.isText(), rawValue, tokenValue));
             } else {
@@ -116,6 +115,17 @@ public class CliTokenImpl implements CliToken {
             }
         }
         return newTokens;
+    }
+
+    private static boolean endsWithUnquotedPipe(String raw) {
+        if (!raw.endsWith("|")) {
+            return false;
+        }
+        LineStatus quoter = new LineStatus();
+        for (int i = 0; i < raw.length(); i++) {
+            quoter.accept(raw.charAt(i));
+        }
+        return !quoter.isQuoted() && !quoter.isEscaped();
     }
 
     private static void tokenize(String s, int index, List<CliToken> builder) {
