@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import static com.taobao.arthas.core.mcp.tool.function.StreamableToolUtils.*;
 
@@ -249,10 +250,10 @@ public abstract class AbstractArthasTool {
             maxWaitMs = Math.min(maxWaitMs, timeoutMs);
         }
 
-        long deadline = System.currentTimeMillis() + maxWaitMs;
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(maxWaitMs);
         Map<String, Object> asyncResult = null;
 
-        while (System.currentTimeMillis() < deadline) {
+        while (System.nanoTime() < deadline) {
             asyncResult = execContext.getCommandContext().executeAsync(commandStr);
             if (isAsyncExecutionStarted(asyncResult)) {
                 return asyncResult;

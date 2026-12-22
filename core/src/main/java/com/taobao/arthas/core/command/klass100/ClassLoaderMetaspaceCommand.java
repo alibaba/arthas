@@ -38,6 +38,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 按 ClassLoader 维度统计 metaspace / class metadata 内存。
@@ -192,12 +193,12 @@ public class ClassLoaderMetaspaceCommand extends AnnotatedCommand {
     }
 
     private void waitForSample(long durationMillis) throws InterruptedException {
-        long deadline = System.currentTimeMillis() + durationMillis;
-        while (System.currentTimeMillis() < deadline) {
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(durationMillis);
+        while (System.nanoTime() < deadline) {
             if (interrupted) {
                 throw new InterruptedException();
             }
-            long sleepMillis = Math.min(100, deadline - System.currentTimeMillis());
+            long sleepMillis = Math.min(100, TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime()));
             if (sleepMillis > 0) {
                 Thread.sleep(sleepMillis);
             }
