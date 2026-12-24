@@ -177,6 +177,7 @@ public class RetransformCommand extends AnnotatedCommand {
             if (searchClass.size() > limit) {
                 process.end(-1, "match classes size: " + searchClass.size() + ", more than limit: " + limit
                         + ", It is recommended to use a more precise class pattern.");
+                return;
             }
             try {
                 inst.retransformClasses(searchClass.toArray(new Class[0]));
