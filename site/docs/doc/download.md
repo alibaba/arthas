@@ -10,6 +10,23 @@
 
 [https://github.com/alibaba/arthas/releases](https://github.com/alibaba/arthas/releases)
 
+### 全量包里有哪些文件？
+
+在不能访问外网的机器上使用 Arthas，可以把全量包复制到机器上，解压后在解压目录下执行 `java -jar arthas-boot.jar`。启动时会优先使用同目录下的 Arthas，请保留解压后的目录结构。
+
+| 文件 | 说明 |
+| --- | --- |
+| `arthas-boot.jar`、`as.sh`、`as.bat` | 分别用 Java、Shell 或 Windows 批处理启动 Arthas，任选一种即可。 |
+| `install-local.sh` | 将 jar 包安装到当前用户的 `~/.arthas/lib/` 目录下。 |
+| `as-service.bat` | 用于诊断以 Windows 服务方式运行的 Java 进程。 |
+| `arthas-agent.jar` | Java Agent，负责在目标 JVM 中加载 `arthas-core.jar`。 |
+| `arthas-core.jar` | Arthas 的核心，包括诊断命令和服务端。 |
+| `arthas-spy.jar` | 提供增强后的字节码调用的接口。 |
+| `arthas-client.jar` | 连接到 Arthas 服务端的命令行客户端。 |
+| `arthas.properties`、`logback.xml` | 分别用于配置 [Arthas](arthas-properties.md) 和日志。 |
+| `async-profiler/`、`lib/` | 分别存放 [profiler](profiler.md) 和 [vmtool](vmtool.md) 命令使用的本地库。 |
+| `math-game.jar` | [快速入门](quick-start.md)里的示例程序。 |
+
 ### 用 as.sh 启动
 
 解压后，在文件夹里有`as.sh`，直接用`./as.sh`的方式启动：
