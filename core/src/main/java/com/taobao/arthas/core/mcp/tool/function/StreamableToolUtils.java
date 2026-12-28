@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -96,11 +97,11 @@ public final class StreamableToolUtils {
         // 计算截止时间
         // 如果没有指定超时时间，则使用默认超时时间
         long executionTimeoutMs = (timeoutMs != null && timeoutMs > 0) ? timeoutMs : DEFAULT_TIMEOUT_MS;
-        long deadline = System.currentTimeMillis() + executionTimeoutMs;
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(executionTimeoutMs);
         boolean timedOut = false;
 
         try {
-            while (System.currentTimeMillis() < deadline) {
+            while (System.nanoTime() < deadline) {
                 // 检查任务是否已被取消
                 if (cancellationChecker != null && cancellationChecker.isCancelled()) {
                     logger.info("Task cancellation detected, stopping command execution");
@@ -177,7 +178,7 @@ public final class StreamableToolUtils {
             }
             
             // 检查是否超时
-            if (System.currentTimeMillis() >= deadline) {
+            if (System.nanoTime() >= deadline) {
                 timedOut = true;
             }
 
