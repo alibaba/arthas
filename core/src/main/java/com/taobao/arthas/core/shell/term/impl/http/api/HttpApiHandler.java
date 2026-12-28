@@ -40,6 +40,7 @@ import io.netty.util.CharsetUtil;
 import io.termd.core.function.Function;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -122,7 +123,7 @@ public class HttpApiHandler {
             }
             ApiAction action;
             try {
-                action = ApiAction.valueOf(actionStr.trim().toUpperCase());
+                action = ApiAction.valueOf(actionStr.trim().toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
                 throw new ApiException("unknown action: " + actionStr);
             }
