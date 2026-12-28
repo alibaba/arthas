@@ -29,6 +29,8 @@ View hierarchy, urls and classes-loading info for the class-loaders.
 |     `-E, --regex` | Treat `--jar/--class` as regular expression (keyword match by default)                       |
 | `-n, --limit <N>` | In details mode, show at most N classes per URL/jar (100 by default)                         |
 
+Keyword matching for `--jar` and `--class` ignores case and does not depend on the target JVM's default locale.
+
 ## Usage
 
 ### View statistics categorized by class type
