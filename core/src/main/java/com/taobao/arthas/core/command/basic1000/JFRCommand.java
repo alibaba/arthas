@@ -181,6 +181,7 @@ public class JFRCommand extends AnnotatedCommand {
                 c = Configuration.getConfiguration(settings);
             } catch (Throwable e) {
                 process.end(-1, "Could not start recording, not able to read settings");
+                return;
             }
             Recording r = new Recording(c);
 
@@ -190,6 +191,7 @@ public class JFRCommand extends AnnotatedCommand {
                 } catch (IOException e) {
                     r.close();
                     process.end(-1, "Could not start recording, not able to write to file " + getFilename() + e.getMessage());
+                    return;
                 }
             }
 
@@ -198,6 +200,7 @@ public class JFRCommand extends AnnotatedCommand {
                     r.setMaxSize(parseSize(getMaxSize()));
                 } catch (Exception e) {
                     process.end(-1, e.getMessage());
+                    return;
                 }
             }
 
@@ -206,6 +209,7 @@ public class JFRCommand extends AnnotatedCommand {
                     r.setMaxAge(Duration.ofNanos(parseTimespan(getMaxAge())));
                 } catch (Exception e) {
                     process.end(-1, e.getMessage());
+                    return;
                 }
             }
 
@@ -218,6 +222,7 @@ public class JFRCommand extends AnnotatedCommand {
                     r.setDuration(Duration.ofNanos(parseTimespan(getDuration())));
                 } catch (Exception e) {
                     process.end(-1, e.getMessage());
+                    return;
                 }
             }
 
@@ -235,6 +240,7 @@ public class JFRCommand extends AnnotatedCommand {
                     r.scheduleStart(Duration.ofNanos(parseTimespan(getDelay())));
                 } catch (Exception e) {
                     process.end(-1, e.getMessage());
+                    return;
                 }
                 result.setJfrOutput("Recording " + r.getId() + " scheduled to start in " + getDelay());
             } else {
@@ -256,6 +262,7 @@ public class JFRCommand extends AnnotatedCommand {
                 Recording r = recordings.get(getRecording());
                 if (r == null) {
                     process.end(-1, "recording not exit");
+                    return;
                 }
                 printRecording(r);
             } else {// list all recordings
@@ -267,6 +274,7 @@ public class JFRCommand extends AnnotatedCommand {
                 }
                 if (recordingList.isEmpty()) {
                     process.end(-1, "No available recordings.\n Use jfr start to start a recording.\n");
+                    return;
                 } else {
                     for (Recording recording : recordingList) {
                         printRecording(recording);
@@ -276,17 +284,20 @@ public class JFRCommand extends AnnotatedCommand {
         } else if ("dump".equals(cmd)) {
             if (recordings.isEmpty()) {
                 process.end(-1, "No recordings to dump. Use jfr start to start a recording.");
+                return;
             }
             if (getRecording() != null) {
                 Recording r = recordings.get(getRecording());
                 if (r == null) {
                     process.end(-1, "recording not exit");
+                    return;
                 }
                 if (getFilename() == null) {
                     try {
                         setFilename(outputFile());
                     } catch (IOException e) {
                         process.end(-1, e.getMessage());
+                        return;
                     }
                 }
 
@@ -294,35 +305,42 @@ public class JFRCommand extends AnnotatedCommand {
                     r.dump(Paths.get(getFilename()));
                 } catch (IOException e) {
                     process.end(-1, "Could not to dump. " + e.getMessage());
+                    return;
                 }
                 result.setJfrOutput("Dump recording " + r.getId() + ", The result will be written to:\n" + getFilename());
             } else {
                 process.end(-1, "Failed to dump. Please input recording id");
+                return;
             }
 
         } else if ("stop".equals(cmd)) {
             if (recordings.isEmpty()) {
                 process.end(-1, "No recordings to stop. Use jfr start to start a recording.");
+                return;
             }
             if (getRecording() != null) {
                 Recording r = recordings.remove(getRecording());
                 if (r == null) {
                     process.end(-1, "recording not exit");
+                    return;
                 }
                 if ("CLOSED".equals(r.getState().toString()) || "STOPPED".equals(r.getState().toString())) {
                     process.end(-1, "Failed to stop recording, state can not be closed/stopped");
+                    return;
                 }
                 if (getFilename() == null) {
                     try {
                         setFilename(outputFile());
                     } catch (IOException e) {
                         process.end(-1, e.getMessage());
+                        return;
                     }
                 }
                 try {
                     r.setDestination(Paths.get(getFilename()));
                 } catch (IOException e) {
                     process.end(-1, "Failed to stop " + r.getName() + ". Could not set destination for " + filename + "to file" + e.getMessage());
+                    return;
                 }
 
                 r.stop();
@@ -330,9 +348,11 @@ public class JFRCommand extends AnnotatedCommand {
                 r.close();
             } else {
                 process.end(-1, "Failed to stop. please input recording id");
+                return;
             }
         } else {
             process.end(-1, "Please input correct jfr command (start status stop dump)");
+            return;
         }
 
         process.appendResult(result);
