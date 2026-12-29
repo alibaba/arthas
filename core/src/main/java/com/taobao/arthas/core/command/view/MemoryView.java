@@ -2,6 +2,7 @@ package com.taobao.arthas.core.command.view;
 
 import java.lang.management.MemoryUsage;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.taobao.arthas.core.command.model.MemoryEntryVO;
@@ -108,7 +109,7 @@ public class MemoryView extends ResultView<MemoryModel> {
             if (Double.isNaN(usage) || Double.isInfinite(usage)) {
                 usage = 0;
             }
-            table.row(name, format(used), format(total), format(max), String.format("%.2f%%", usage));
+            table.row(name, format(used), format(total), format(max), String.format(Locale.ROOT, "%.2f%%", usage));
         }
 
         public void addTableRow(TableElement table, Style.Composite style) {
@@ -117,7 +118,7 @@ public class MemoryView extends ResultView<MemoryModel> {
                 usage = 0;
             }
             table.add(new RowElement().style(style).add(name, format(used), format(total), format(max),
-                    String.format("%.2f%%", usage)));
+                    String.format(Locale.ROOT, "%.2f%%", usage)));
         }
     }
 }
