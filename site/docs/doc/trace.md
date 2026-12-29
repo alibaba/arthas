@@ -14,7 +14,7 @@
 |    _method-pattern_ | 方法名表达式匹配                                                   |
 | _condition-express_ | 条件表达式                                                         |
 |                 [E] | 开启正则表达式匹配，默认为通配符匹配                               |
-|              `[n:]` | 命令执行次数，默认值为 100。                                       |
+|              `[n:]` | 最多输出的匹配结果数，默认为 100。                                 |
 |             `#cost` | 方法执行耗时                                                       |
 |              `[c:]` | 指定 classloader hash，只增强该 classloader 加载的类               |
 |         `[m <arg>]` | 指定 Class 最大匹配数量，默认值为 50。长格式为`[maxMatch <arg>]`。 |
@@ -92,7 +92,7 @@ trace -c 3d4eac69 com.example.Foo bar
 
 ### trace 次数限制
 
-如果方法调用的次数很多，那么可以用`-n`参数指定捕捉结果的次数。比如下面的例子里，捕捉到一次调用就退出命令。
+`-n`（或 `--limits`）后面需要指定结果数量。下面的例子中，`-n 1` 表示输出第一条结果后退出。如果指定了 `#cost > 10` 等条件，只有满足条件的调用才会计数。
 
 ```bash
 $ trace demo.MathGame run -n 1

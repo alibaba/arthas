@@ -78,7 +78,7 @@ public class TraceCommand extends EnhancerCommand {
     }
 
     @Option(shortName = "n", longName = "limits")
-    @Description("Threshold of execution times")
+    @Description("Maximum number of matching trace results to display")
     public void setNumberOfLimit(int numberOfLimit) {
         this.numberOfLimit = numberOfLimit;
     }
