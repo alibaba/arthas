@@ -14,7 +14,7 @@ Trace method calling path, and output the time cost for each node in the path.
 |    _method-pattern_ | pattern for the method name                                                                            |
 | _condition-express_ | condition expression                                                                                   |
 |               `[E]` | enable regex match, the default behavior is wildcards match                                            |
-|              `[n:]` | execution times, the default value is 100.                                                             |
+|              `[n:]` | Maximum number of matching trace results to display. Defaults to 100.                                  |
 |               #cost | time cost                                                                                              |
 |              `[c:]` | Specify classloader hash, only enhance classes loaded by it                                            |
 |         `[m <arg>]` | Specify the max number of matched Classes, the default value is 50. Long format is `[maxMatch <arg>]`. |
@@ -90,7 +90,7 @@ trace -c 3d4eac69 com.example.Foo bar
 
 ### Trace times limit
 
-If the method invoked many times, use `-n` options to specify trace times. For example, the command will exit when received a trace result.
+Pass a count to `-n` (or `--limits`). In the example below, `-n 1` stops the trace after the first result. If you specify a condition such as `#cost > 10`, only calls that meet the condition count toward the limit.
 
 ```bash
 $ trace demo.MathGame run -n 1
