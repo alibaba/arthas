@@ -9,6 +9,7 @@ import com.taobao.text.ui.TableElement;
 import com.taobao.text.util.RenderUtil;
 
 import java.util.Date;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 
@@ -118,7 +119,7 @@ public class DashboardView extends ResultView<DashboardModel> {
         table.row("os.version", runtimeInfo.getOsVersion());
         table.row("java.version", runtimeInfo.getJavaVersion());
         table.row("java.home", runtimeInfo.getJavaHome());
-        table.row("systemload.average", String.format("%.2f", runtimeInfo.getSystemLoadAverage()));
+        table.row("systemload.average", String.format(Locale.ROOT, "%.2f", runtimeInfo.getSystemLoadAverage()));
         table.row("processors", "" + runtimeInfo.getProcessors());
         table.row("timestamp/uptime", new Date(runtimeInfo.getTimestamp()).toString() + "/" + runtimeInfo.getUptime() + "s");
         return table;
@@ -150,9 +151,9 @@ public class DashboardView extends ResultView<DashboardModel> {
         if (tomcatInfo.getConnectorStats() != null) {
             for (TomcatInfoVO.ConnectorStats connectorStat : tomcatInfo.getConnectorStats()) {
                 table.add(new RowElement().style(Decoration.bold.bold()).add("connector", connectorStat.getName()));
-                table.row("QPS", String.format("%.2f", connectorStat.getQps()));
-                table.row("RT(ms)", String.format("%.2f", connectorStat.getRt()));
-                table.row("error/s", String.format("%.2f", connectorStat.getError()));
+                table.row("QPS", String.format(Locale.ROOT, "%.2f", connectorStat.getQps()));
+                table.row("RT(ms)", String.format(Locale.ROOT, "%.2f", connectorStat.getRt()));
+                table.row("error/s", String.format(Locale.ROOT, "%.2f", connectorStat.getError()));
                 table.row("received/s", formatBytes(connectorStat.getReceived()));
                 table.row("sent/s", formatBytes(connectorStat.getSent()));
             }
