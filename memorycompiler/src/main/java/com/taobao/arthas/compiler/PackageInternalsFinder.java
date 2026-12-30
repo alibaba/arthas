@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.net.JarURLConnection;
 import java.net.URI;
 import java.net.URL;
+import java.net.URLConnection;
 import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -96,7 +97,11 @@ public class PackageInternalsFinder {
         try {
             String jarUri = packageFolderURL.toExternalForm().substring(0, packageFolderURL.toExternalForm().lastIndexOf("!/"));
 
-            JarURLConnection jarConn = (JarURLConnection) packageFolderURL.openConnection();
+            URLConnection connection = packageFolderURL.openConnection();
+            if (!(connection instanceof JarURLConnection)) {
+                return result;
+            }
+            JarURLConnection jarConn = (JarURLConnection) connection;
             String rootEntryName = jarConn.getEntryName();
 
             if (rootEntryName != null) {
