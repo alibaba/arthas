@@ -39,3 +39,15 @@
      --trim-end                                                                 Remove whitespaces at the end of the line
  <pattern>                                                                      Pattern
 ```
+
+## 匹配包含管道符的文本
+
+模式同时包含 `|` 和其他字符，且 `|` 位于首尾时，可以使用单引号、双引号或反斜杠转义，将它保留在模式参数中：
+
+```bash
+sysprop | grep 'tail|'
+sysprop | grep \|head
+sysprop | grep '|label|' | wc
+```
+
+这些模式中的 `|` 会保留在模式参数中。

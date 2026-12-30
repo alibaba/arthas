@@ -1,9 +1,12 @@
 package com.taobao.arthas.core.shell.cli.impl;
 
 import com.taobao.arthas.core.shell.cli.CliToken;
+import com.taobao.arthas.core.shell.cli.CliTokens;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
@@ -87,6 +90,63 @@ public class CliTokenImplTest {
         expectedTextTokenValue = new String[]{"trace", "-E", "classA|classB", "|", "methodA|methodB", "|", "grep", "classA"};
         actualTokens = CliTokenImpl.tokenize("trace -E classA|classB| methodA|methodB | grep classA");
         assertEquals(expectedTextTokenValue, actualTokens);
+    }
+
+    @Test
+    public void testQuotedLeadingPipeRemainsLiteral() {
+        assertTokenization("sysprop | grep '|head'", "sysprop", "|", "grep", "|head");
+        assertTokenization("sysprop | grep \"|head\"", "sysprop", "|", "grep", "|head");
+    }
+
+    @Test
+    public void testQuotedTrailingPipeRemainsLiteral() {
+        assertTokenization("sysprop | grep 'tail|'", "sysprop", "|", "grep", "tail|");
+        assertTokenization("sysprop | grep \"tail|\"", "sysprop", "|", "grep", "tail|");
+    }
+
+    @Test
+    public void testEscapedLeadingPipeRemainsLiteral() {
+        assertTokenization("sysprop | grep \\|head", "sysprop", "|", "grep", "|head");
+    }
+
+    @Test
+    public void testEscapedTrailingPipeRemainsLiteral() {
+        assertTokenization("sysprop | grep tail\\|", "sysprop", "|", "grep", "tail|");
+    }
+
+    @Test
+    public void testQuotedPartsPreserveLiteralPipe() {
+        assertTokenization("sysprop | grep prefix'|'", "sysprop", "|", "grep", "prefix|");
+        assertTokenization("sysprop | grep '|'suffix", "sysprop", "|", "grep", "|suffix");
+    }
+
+    @Test
+    public void testQuotesInsidePipeDelimitedCommands() {
+        assertTokenization("'sysprop'| grep java", "sysprop", "|", "grep", "java");
+        assertTokenization("sysprop |'grep' java", "sysprop", "|", "grep", "java");
+    }
+
+    @Test
+    public void testEscapedBackslashBeforePipeSeparatesCommands() {
+        assertTokenization("sysprop\\\\| grep java", "sysprop\\", "|", "grep", "java");
+    }
+
+    @Test
+    public void testQuotedLiteralPipeInChainedPipeline() {
+        assertTokenization("sysprop | grep '|label|' | wc", "sysprop", "|", "grep", "|label|", "|", "wc");
+    }
+
+    private void assertTokenization(String command, String... expectedValues) {
+        List<String> textValues = new ArrayList<String>();
+        StringBuilder reconstructed = new StringBuilder();
+        for (CliToken token : CliTokens.tokenize(command)) {
+            reconstructed.append(token.raw());
+            if (token.isText()) {
+                textValues.add(token.value());
+            }
+        }
+        Assert.assertEquals(Arrays.asList(expectedValues), textValues);
+        Assert.assertEquals(command, reconstructed.toString());
     }
 
     private void assertEquals(String[] expectedTextTokenValue, List<CliToken> actualTokens) {
