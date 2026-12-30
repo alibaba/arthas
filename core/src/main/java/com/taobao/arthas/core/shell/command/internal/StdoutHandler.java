@@ -41,7 +41,7 @@ public abstract class StdoutHandler implements Function<String, String> {
         List<String> args = new LinkedList<String>();
         boolean found = false;
         for (CliToken token : tokens) {
-            if (token.isText() && token.value().equals(command)) {
+            if (!found && token.isText() && token.value().equals(command)) {
                 found = true;
             } else if (token.isText() && found) {
                 args.add(token.value());
