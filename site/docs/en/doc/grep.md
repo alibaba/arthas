@@ -39,3 +39,5 @@ Similar to the traditional `grep` command.
      --trim-end                                                                 Remove whitespaces at the end of the line
  <pattern>                                                                      Pattern
 ```
+
+When used together, `-i` and `-e` enable Unicode-aware case-insensitive regex matching.

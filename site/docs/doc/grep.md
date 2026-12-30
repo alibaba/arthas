@@ -39,3 +39,5 @@
      --trim-end                                                                 Remove whitespaces at the end of the line
  <pattern>                                                                      Pattern
 ```
+
+同时使用 `-i` 和 `-e` 时，正则表达式按 Unicode 规则忽略字母大小写。

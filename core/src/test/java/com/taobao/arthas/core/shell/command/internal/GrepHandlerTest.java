@@ -63,6 +63,21 @@ public class GrepHandlerTest {
     }
 
     @Test
+    public void testCaseInsensitiveUnicodeRegex() {
+        StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep -i -e café"));
+
+        Assert.assertEquals("CAFÉ\ncafé\n", handler.apply("CAFÉ\ncafé\ncoffee"));
+    }
+
+    @Test
+    public void testCaseInsensitiveUnicodeRegexCount() {
+        StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep -i -e -c café"));
+
+        Assert.assertNull(handler.apply("CAFÉ\ncafé\ncoffee"));
+        Assert.assertEquals("2\n", ((StatisticsFunction) handler).result());
+    }
+
+    @Test
     public void test4grep_m() {// -e
         Object[][] samples = new Object[][] { { "java\n1python\n2\nc", "java|python", "java", 1 },
                         { "java\n1python\n2\nc", "ja|py", "java\n1python", 2 },

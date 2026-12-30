@@ -94,7 +94,7 @@ public class GrepHandler extends StdoutHandler {
         this.afterLines = afterLines > 0 ? afterLines : 0;
         this.maxCount = maxCount > 0 ? maxCount : 0;
         if (regexpMode) {
-            final int flags = ignoreCase ? Pattern.CASE_INSENSITIVE : 0;
+            final int flags = ignoreCase ? Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE : 0;
             this.pattern = Pattern.compile(keyword, flags);
         } else {
             this.pattern = null;
