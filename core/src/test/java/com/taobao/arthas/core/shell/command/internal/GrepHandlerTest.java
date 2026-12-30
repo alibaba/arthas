@@ -1,6 +1,7 @@
 package com.taobao.arthas.core.shell.command.internal;
 
 import com.taobao.arthas.core.shell.cli.CliTokens;
+import java.util.Locale;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -128,6 +129,101 @@ public class GrepHandlerTest {
         StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep java"));
 
         Assert.assertFalse(handler instanceof StatisticsFunction);
+    }
+
+    @Test
+    public void testLiteralIgnoreCaseUnderTurkishLocale() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(new Locale("tr", "TR"));
+            for (String pattern : new String[] { "admin", "ADMIN" }) {
+                StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep -i " + pattern));
+
+                Assert.assertEquals("ADMIN\nadmin\n", handler.apply("ADMIN\nadmin\nother\n"));
+            }
+        } finally {
+            Locale.setDefault(previous);
+        }
+    }
+
+    @Test
+    public void testLiteralIgnoreCaseCountUnderTurkishLocale() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(new Locale("tr", "TR"));
+            StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep -i -c admin"));
+
+            Assert.assertNull(handler.apply("ADMIN\nadmin\nother\n"));
+            Assert.assertEquals("2\n", ((StatisticsFunction) handler).result());
+        } finally {
+            Locale.setDefault(previous);
+        }
+    }
+
+    @Test
+    public void testLiteralIgnoreCaseInvertUnderTurkishLocale() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(new Locale("tr", "TR"));
+            StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep -i -v admin"));
+
+            Assert.assertEquals("other\n", handler.apply("ADMIN\nadmin\nother\n"));
+        } finally {
+            Locale.setDefault(previous);
+        }
+    }
+
+    @Test
+    public void testLiteralIgnoreCaseAfterDefaultLocaleChanges() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.US);
+            StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep -i ADMIN"));
+            Locale.setDefault(new Locale("tr", "TR"));
+
+            Assert.assertEquals("ADMIN\n", handler.apply("ADMIN\n"));
+        } finally {
+            Locale.setDefault(previous);
+        }
+    }
+
+    @Test
+    public void testLiteralIgnoreCaseUnderEnglishLocale() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.US);
+            StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep -i admin"));
+
+            Assert.assertEquals("ADMIN\nadmin\n", handler.apply("ADMIN\nadmin\nother\n"));
+        } finally {
+            Locale.setDefault(previous);
+        }
+    }
+
+    @Test
+    public void testCaseSensitiveLiteralUnderTurkishLocale() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(new Locale("tr", "TR"));
+            StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep admin"));
+
+            Assert.assertEquals("admin\n", handler.apply("ADMIN\nadmin\nother\n"));
+        } finally {
+            Locale.setDefault(previous);
+        }
+    }
+
+    @Test
+    public void testAsciiRegexIgnoreCaseUnderTurkishLocale() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(new Locale("tr", "TR"));
+            StdoutHandler handler = GrepHandler.inject(CliTokens.tokenize("grep -i -e admin"));
+
+            Assert.assertEquals("ADMIN\nadmin\n", handler.apply("ADMIN\nadmin\nother\n"));
+        } finally {
+            Locale.setDefault(previous);
+        }
     }
 
 }
