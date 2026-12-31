@@ -17,7 +17,7 @@
 |                  [x:] | 指定输出静态变量时属性的遍历深度，默认为 0，即直接使用 `toString` 输出                                                                                |
 |                `[c:]` | 指定 class 的 ClassLoader 的 hashcode                                                                                                                 |
 | `[classLoaderClass:]` | 指定执行表达式的 ClassLoader 的 class name                                                                                                            |
-|                `[n:]` | 匹配类的最大数量（默认为 100，小于等于 0 表示不限制），仅在指定 `-d` 时生效，超出时会报错                                                                  |
+|                `[n:]` | 匹配类的最大数量（默认为 100，小于等于 0 表示不限制），仅在指定 `-d` 时生效，超出时会报错                                                             |
 |          `[cs <arg>]` | 指定 class 的 ClassLoader#toString() 返回值。长格式`[classLoaderStr <arg>]`                                                                           |
 
 ::: tip

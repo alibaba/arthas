@@ -17,7 +17,7 @@ Search classes loaded by JVM.
 |                `[x:]` | specify the depth of recursive traverse the static fields, the default value is '0' - equivalent to use `toString` to output                                                                                                     |
 |                `[c:]` | The hash code of the special class's classLoader                                                                                                                                                                                 |
 | `[classLoaderClass:]` | The class name of the ClassLoader that executes the expression.                                                                                                                                                                  |
-|                `[n:]` | Maximum number of matching classes (100 by default, <= 0 means unlimited); only effective with `-d`, an error is raised when exceeded                                                                                          |
+|                `[n:]` | Maximum number of matching classes (100 by default, <= 0 means unlimited); only effective with `-d`, an error is raised when exceeded                                                                                            |
 |          `[cs <arg>]` | Specify the return value of class's ClassLoader#toString(). Long format is`[classLoaderStr <arg>]`                                                                                                                               |
 
 ::: tip
