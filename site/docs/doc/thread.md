@@ -158,9 +158,16 @@ $ thread -b
     - java.util.concurrent.ThreadPoolExecutor$Worker@31a6493e
 ```
 
+`thread -b` 会通过 JVM 的线程转储（`ThreadMXBean.dumpAllThreads`）统计每个线程正在等待的锁，找出被最多线程等待、并且其持有线程可被识别的锁，并打印持有该锁的线程栈，在对应锁的位置标记 `<---- but blocks N other threads!`：
+
+- **对象监视器（object monitors）**：通过 `synchronized` 持有的监视器，显示在获取该监视器的栈帧处，形如 `- locked java.lang.Object@725be470`。
+- **ownable synchronizers**：JVM 报告的 ownable synchronizers（例如 `ReentrantLock` 使用的同步器），显示在栈末尾的 `Number of locked synchronizers = N` 列表中，形如 `- java.util.concurrent.ThreadPoolExecutor$Worker@31a6493e`。等待这类同步器的线程状态可能是 `WAITING` 或 `TIMED_WAITING`（例如 `LockSupport.park`）。
+
 ::: warning
-注意， 目前只支持找出 synchronized 关键字阻塞住的线程， 如果是`java.util.concurrent.Lock`， 目前还不支持。
+注意，只有 JVM 能报告的锁才能被识别：`thread -b` 依赖 `ThreadMXBean.isObjectMonitorUsageSupported()` 和 `ThreadMXBean.isSynchronizerUsageSupported()` 获取上述两类锁，如果当前 JVM 不支持，对应的锁信息不会被返回。另外，并非所有 `Lock` 都支持——只有被 JVM 报告为 ownable synchronizer 的锁（例如 `ReentrantLock`）才能被识别，其他不属于 JVM 报告的 ownable synchronizer 的 `Lock` 实现无法通过 `thread -b` 发现。
 :::
+
+如果没有找到持有锁并阻塞其他线程的线程，命令会失败并提示 `No most blocking thread found!`。
 
 ### thread -i, 指定采样时间间隔
 

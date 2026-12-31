@@ -116,7 +116,7 @@ $ thread 1
     at java.util.concurrent.CountDownLatch.await(CountDownLatch.java:231)
 ```
 
-### thread -b, locate the thread bocking the others
+### thread -b, locate the thread blocking the others
 
 In some occasions, we experience the whole application is stuck because there's one particular thread hold one lock that other threads are relying on. To diagnose such an issue, Arthas provides `thread -b` to find the problematic thread in one single command.
 
@@ -159,7 +159,14 @@ $ thread -b
     - java.util.concurrent.ThreadPoolExecutor$Worker@31a6493e
 ```
 
-> Note: By now Arthas only supports to locate the thread blocked by `synchronzied`, while `java.util.concurrent.Lock` is not supported yet.
+`thread -b` uses the JVM thread dump (`ThreadMXBean.dumpAllThreads`) to count the threads waiting on each lock, finds the lock that the largest number of threads are waiting on and whose owner can be identified, and prints the stack trace of the owning thread, marking that lock with `<---- but blocks N other threads!`:
+
+- **Object monitors**: monitors held via `synchronized`, displayed at the stack frame that acquired the monitor, e.g. `- locked java.lang.Object@725be470`.
+- **Ownable synchronizers**: ownable synchronizers reported by the JVM (for example, the synchronizer used by `ReentrantLock`), displayed in the `Number of locked synchronizers = N` list at the end of the stack trace, e.g. `- java.util.concurrent.ThreadPoolExecutor$Worker@31a6493e`. Threads waiting on such a synchronizer may be in `WAITING` or `TIMED_WAITING` state (e.g. `LockSupport.park`).
+
+> Note: Only locks that the JVM can report are recognized: `thread -b` relies on `ThreadMXBean.isObjectMonitorUsageSupported()` and `ThreadMXBean.isSynchronizerUsageSupported()` to get the two types of locks above; if the current JVM does not support them, the corresponding lock information is not returned. Also, not every `Lock` is supported — only locks reported by the JVM as ownable synchronizers (such as `ReentrantLock`) are recognized; other `Lock` implementations that are not reported by the JVM as ownable synchronizers cannot be found by `thread -b`.
+
+If no thread holding a lock that blocks other threads is found, the command fails with `No most blocking thread found!`.
 
 ### thread -i, specify the sampling interval
 
