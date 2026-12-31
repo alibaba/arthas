@@ -8,15 +8,15 @@ Search method from the loaded classes.
 
 ## Options
 
-|                  Name | Specification                                                      |
-| --------------------: | :----------------------------------------------------------------- |
-|       _class-pattern_ | pattern for class name                                             |
-|      _method-pattern_ | pattern for method name                                            |
-|                 `[d]` | print the details of the method                                    |
-|                 `[E]` | turn on regex matching while the default mode is wildcard matching |
-|                `[c:]` | The hash code of the special class's classLoader                   |
-| `[classLoaderClass:]` | The class name of the ClassLoader that executes the expression.    |
-|                `[n:]` | Maximum number of matching classes with details (100 by default)   |
+|                  Name | Specification                                                                                                                                       |
+| --------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+|       _class-pattern_ | pattern for class name                                                                                                                              |
+|      _method-pattern_ | pattern for method name                                                                                                                             |
+|                 `[d]` | print the details of the method                                                                                                                     |
+|                 `[E]` | turn on regex matching while the default mode is wildcard matching                                                                                  |
+|                `[c:]` | The hash code of the special class's classLoader                                                                                                    |
+| `[classLoaderClass:]` | The class name of the ClassLoader that executes the expression.                                                                                     |
+|                `[n:]` | Maximum number of matching classes (100 by default, <= 0 means unlimited); effective in both `-d` and normal mode, an error is raised when exceeded |
 
 ## Usage
 
