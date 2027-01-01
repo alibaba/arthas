@@ -21,10 +21,29 @@ public class ThreadLocalWatch {
     private static final int DEFAULT_STACK_SIZE = 1024 * 4;
     private final ThreadLocal<long[]> timestampRef = ThreadLocal.withInitial(() -> new long[DEFAULT_STACK_SIZE + 1]);
 
+    /**
+     * 忽略标记，入栈后表示对应的调用不参与统计
+     */
+    private static final long IGNORED = 0L;
+
     public long start() {
         final long timestamp = System.nanoTime();
         push(timestampRef.get(), timestamp);
         return timestamp;
+    }
+
+    /**
+     * 为一次不参与统计的调用入栈忽略标记。和 start() 一样占用一个位置，需要与 cost() / costInMillis() 成对调用。
+     */
+    public void startIgnored() {
+        push(timestampRef.get(), IGNORED);
+    }
+
+    /**
+     * 当前调用是否不参与统计。需要在 cost() / costInMillis() 出栈之前调用。
+     */
+    public boolean isIgnored() {
+        return peek(timestampRef.get()) == IGNORED;
     }
 
     public long cost() {

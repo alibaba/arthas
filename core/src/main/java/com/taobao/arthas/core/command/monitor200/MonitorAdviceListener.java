@@ -71,12 +71,6 @@ class MonitorAdviceListener extends AdviceListenerAdapter {
     // 监控数据
     private ConcurrentHashMap<Key, AtomicReference<MonitorData>> monitorData = new ConcurrentHashMap<Key, AtomicReference<MonitorData>>();
     private final ThreadLocalWatch threadLocalWatch = new ThreadLocalWatch();
-    private final ThreadLocal<Boolean> conditionResult = new ThreadLocal<Boolean>() {
-        @Override
-        protected Boolean initialValue() {
-            return true;
-        }
-    };
     private MonitorCommand command;
     private CommandProcess process;
 
@@ -110,9 +104,18 @@ class MonitorAdviceListener extends AdviceListenerAdapter {
         if (!StringUtils.isEmpty(this.command.getConditionExpress()) && command.isBefore()) {
             Advice advice = Advice.newForBefore(loader, clazz, method, target, args);
             long cost = threadLocalWatch.cost();
-            this.conditionResult.set(isConditionMet(this.command.getConditionExpress(), advice, cost));
-            //重新计算执行方法的耗时(排除执行condition-express耗时)
-            threadLocalWatch.start();
+            boolean conditionMet = false;
+            try {
+                conditionMet = isConditionMet(this.command.getConditionExpress(), advice, cost);
+            } finally {
+                // 判断结果和耗时一起入栈，避免被嵌套调用或递归调用覆盖。condition-express执行错误的不纳入统计
+                if (conditionMet) {
+                    //重新计算执行方法的耗时(排除执行condition-express耗时)
+                    threadLocalWatch.start();
+                } else {
+                    threadLocalWatch.startIgnored();
+                }
+            }
         }
     }
 
@@ -129,10 +132,11 @@ class MonitorAdviceListener extends AdviceListenerAdapter {
     }
 
     private void finishing(Class<?> clazz, ArthasMethod method, boolean isThrowing, Advice advice) {
+        boolean ignored = threadLocalWatch.isIgnored();
         double cost = threadLocalWatch.costInMillis();
 
         if (command.isBefore()) {
-            if (!this.conditionResult.get()) {
+            if (ignored) {
                 return;
             }
         } else {
