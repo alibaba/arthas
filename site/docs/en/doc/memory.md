@@ -5,7 +5,7 @@ View the JVM memory information.
 For field information, refer to:
 
 - [MemoryMXBean#getHeapMemoryUsage()](<https://docs.oracle.com/en/java/javase/11/docs/api/java.management/java/lang/management/MemoryMXBean.html#getHeapMemoryUsage()>)
-- [MemoryMXBean#getNonHeapMemoryUsage()](<https://docs.oracle.com/en/java/javase/11/docs/api/java.management/java/lang/management/MemoryMXBean.html#getHeapMemoryUsage()>)
+- [MemoryMXBean#getNonHeapMemoryUsage()](<https://docs.oracle.com/en/java/javase/11/docs/api/java.management/java/lang/management/MemoryMXBean.html#getNonHeapMemoryUsage()>)
 
 Source code:
 
@@ -29,3 +29,10 @@ codeheap_'non-profiled_nmethods' 685K      2496K      120032K    0.57%
 mapped                           0K        0K         -          0.00%
 direct                           48M       48M        -          100.00%
 ```
+
+### Reading the `usage` column
+
+- For `heap`, `nonheap` and their memory pools, `usage` normally shows `used` as a percentage of `max`. When `max` is undefined (`-1`), Arthas uses the committed memory (`total`) instead.
+- For `direct` and `mapped`, `max` is shown as `-`. Arthas divides the memory used by the buffer pool by the combined capacity of its buffers (`total`). The `100.00%` shown for `direct` in the example does not tell you whether the JVM has reached its direct memory limit.
+
+Arthas calculates the percentage from byte counts before formatting the sizes. A zero denominator produces `0.00%`.
