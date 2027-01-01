@@ -5,7 +5,7 @@
 具体字段信息，参考：
 
 - [MemoryMXBean#getHeapMemoryUsage()](<https://docs.oracle.com/en/java/javase/11/docs/api/java.management/java/lang/management/MemoryMXBean.html#getHeapMemoryUsage()>)
-- [MemoryMXBean#getNonHeapMemoryUsage()](<https://docs.oracle.com/en/java/javase/11/docs/api/java.management/java/lang/management/MemoryMXBean.html#getHeapMemoryUsage()>)
+- [MemoryMXBean#getNonHeapMemoryUsage()](<https://docs.oracle.com/en/java/javase/11/docs/api/java.management/java/lang/management/MemoryMXBean.html#getNonHeapMemoryUsage()>)
 
 具体代码：
 
@@ -29,3 +29,10 @@ codeheap_'non-profiled_nmethods' 685K      2496K      120032K    0.57%
 mapped                           0K        0K         -          0.00%
 direct                           48M       48M        -          100.00%
 ```
+
+### 如何理解 `usage`
+
+- 对于 `heap`、`nonheap` 及其内存池，`usage` 通常是 `used` 占 `max` 的百分比。如果 `max` 为 `-1`，表示上限未定义，此时用已提交的内存量（`total`）作为分母。
+- 对于 `direct` 和 `mapped`，`max` 显示为 `-`。Arthas 用缓冲池占用的内存除以池中所有缓冲区的总容量（`total`）。示例中 `direct` 的 `100.00%` 不能说明 JVM 已达到直接内存上限。
+
+Arthas 在转换显示单位之前用字节数计算百分比。分母为零时显示 `0.00%`。
