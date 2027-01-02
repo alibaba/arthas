@@ -85,6 +85,10 @@ public class CatCommand extends AnnotatedCommand {
     }
 
     private boolean verifyOptions(CommandProcess process) {
+        if (sizeLimit <= 0) {
+            process.end(-1, "sizeLimit must be greater than 0");
+            return false;
+        }
         if (sizeLimit > maxSizeLimit) {
             process.end(-1, "sizeLimit cannot be large than: " + maxSizeLimit);
             return false;
